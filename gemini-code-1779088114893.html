@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة رسم العصير السحرية 🍹✨</title>
+    <style>
+        /* خلفية صيفية هادئة بجمالية الـ Pinterest */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #fff5eb; /* لون مشمشي فاتح جداً وناعم */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #5c3d2e; /* بني دافئ متناسق */
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        p {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        /* حاوية اللوحة */
+        .canvas-container {
+            position: relative;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 24px;
+            box-shadow: 0 12px 35px rgba(92, 61, 46, 0.06);
+        }
+
+        canvas {
+            border-radius: 16px;
+            background-color: #fffbf7;
+            display: block;
+        }
+
+        /* أزرار التحكم */
+        .controls {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            background-color: #ff8b66; /* لون عصير برتقال/فراولة منعش */
+            color: #ffffff;
+            border: none;
+            padding: 12px 28px;
+            font-size: 0.95rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 139, 102, 0.3);
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #e06c48;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>صانع العصير السحري 🍓🍊</h1>
+    <p>اضغطي على الزر لتشاهدي الأداة وهي تصنع لكِ كأساً من الانتعاش...</p>
+
+    <div class="canvas-container">
+        <canvas id="juiceCanvas" width="350" height="400"></canvas>
+    </div>
+
+    <div class="controls">
+        <button onclick="startJuiceDrawing()">اصنعي عصيركِ المنعش ✨</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('juiceCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // تنظيف اللوحة في البداية
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // دالة المزامنة للرسم التدريجي للخطوط
+        function drawLineAnimated(startX, startY, endX, endY, color, width, duration) {
+            return new Promise((resolve) => {
+                let start = null;
+                function step(timestamp) {
+                    if (!start) start = timestamp;
+                    let progress = (timestamp - start) / duration;
+                    if (progress > 1) progress = 1;
+
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(startX + (endX - startX) * progress, startY + (endY - startY) * progress);
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = width;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        resolve();
+                    }
+                }
+                requestAnimationFrame(step);
+            });
+        }
+
+        // دالة رسم مستطيل العصير التدرجي (تأثير الامتلاء)
+        function fillJuiceAnimated(x, y, width, maxHeight, color, duration) {
+            return new Promise((resolve) => {
+                let start = null;
+                function step(timestamp) {
+                    if (!start) start = timestamp;
+                    let progress = (timestamp - start) / duration;
+                    if (progress > 1) progress = 1;
+
+                    let currentHeight = maxHeight * progress;
+                    
+                    ctx.beginPath();
+                    // رسم العصير داخل حدود الكأس المائل قليلاً
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x + width, y);
+                    ctx.lineTo(x + width - 15, y - currentHeight);
+                    ctx.lineTo(x + 15, y - currentHeight);
+                    ctx.closePath();
+                    ctx.fillStyle = color;
+                    ctx.fill();
+
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        resolve();
+                    }
+                }
+                requestAnimationFrame(step);
+            });
+        }
+
+        // دالة لإضافة تلميحات الفواكه والثلج مع تأخير زمني
+        function drawElementDelay(callback, delay) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    callback();
+                    resolve();
+                }, delay);
+            });
+        }
+
+        async function startJuiceDrawing() {
+            // إعادة تنظيف اللوحة
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. رسم المصاصة (Straw) أولاً عشان تكون خلف العصير الفوقي
+            await drawLineAnimated(230, 80, 160, 320, '#ffb3c6', 10, 400); // لون وردي للمصاصة
+            await drawLineAnimated(230, 80, 260, 70, '#ffb3c6', 10, 200); // انحناءة المصاصة
+
+            // 2. رسم هيكل الكأس الزجاجي (الجانب الأيسر، الأيمن، والقاعدة)
+            await drawLineAnimated(110, 140, 130, 320, '#b2daf8', 4, 300); // زجاج شفاف خفيف
+            await drawLineAnimated(130, 320, 220, 320, '#b2daf8', 6, 200); // القاعدة
+            await drawLineAnimated(220, 320, 240, 140, '#b2daf8', 4, 300); // الجانب الأيمن
+
+            // 3. صب العصير التدريجي (مزيج برتقالي وفراولة فخم)
+            let juiceGradient = ctx.createLinearGradient(175, 320, 175, 160);
+            juiceGradient.addColorStop(0, '#ff4d6d'); // فراولة غامق بالأسفل
+            juiceGradient.addColorStop(1, '#ff9f1c'); // برتقالي مشرق بالأعلى
+            await fillJuiceAnimated(130, 320, 90, 150, juiceGradient, 1200);
+
+            // 4. إضافة مكعبات الثلج اللطيفة داخل العصير
+            await drawElementDelay(() => {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                ctx.fillRect(150, 240, 25, 25); // ثلج 1
+                ctx.fillRect(180, 200, 25, 25); // ثلج 2
+            }, 200);
+
+            // 5. إضافة شريحة برتقال كيوت على حافة الكأس
+            await drawElementDelay(() => {
+                ctx.beginPath();
+                ctx.arc(115, 145, 25, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffb703';
+                ctx.fill();
+                // تفاصيل الشريحة الداخلية
+                ctx.beginPath();
+                ctx.arc(115, 145, 20, 0, Math.PI * 2);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }, 300);
+
+            // 6. إضافة ورقة نعناع خضراء منعشة
+            await drawElementDelay(() => {
+                ctx.beginPath();
+                ctx.ellipse(235, 140, 15, 8, Math.PI / 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#52b788';
+                ctx.fill();
+            }, 200);
+
+            // 7. إضافة فقاعات الغازات المنعشة فوق الكوب
+            for(let i=0; i<6; i++) {
+                await drawElementDelay(() => {
+                    ctx.beginPath();
+                    ctx.arc(140 + (i*15) + Math.random()*10, 145 - Math.random()*10, 3 + (i%2), 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                    ctx.fill();
+                }, 100);
+            }
+        }
+    </script>
+
+</body>
+</html>
